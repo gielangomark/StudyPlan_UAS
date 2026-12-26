@@ -56,7 +56,7 @@ public class Dashboard extends javax.swing.JFrame {
         TambahTugasbtn.addActionListener(this::TambahTugasbtnActionPerformed);
 
         Pengingatbtn.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        Pengingatbtn.setText("Pengingat");
+        Pengingatbtn.setText("Metode Belajar");
 
         EksporPDFbtn.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         EksporPDFbtn.setText("Ekspor PDF");
