@@ -20,7 +20,7 @@ import javax.swing.JPanel;
 public class PanelBulat extends JPanel {
 
     public PanelBulat() {
-        setOpaque(true);
+        setOpaque(false);
     }
 
     @Override
