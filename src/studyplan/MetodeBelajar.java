@@ -17,8 +17,55 @@ public class MetodeBelajar extends javax.swing.JFrame {
      */
     public MetodeBelajar() {
         initComponents();
+    spBelajar.setModel(new javax.swing.SpinnerNumberModel(50, 1, 180, 1));
+    spIstirahat.setModel(new javax.swing.SpinnerNumberModel(10, 1, 60, 1));
+    spRonde.setModel(new javax.swing.SpinnerNumberModel(4, 1, 10, 1));
+    timer = new javax.swing.Timer(1000, e -> detak());
+    aturAwal();
     }
+    private javax.swing.Timer timer;
+    private int sisaDetik;
+    private int ronde = 1;
+    private boolean belajar = true;
 
+    private void aturAwal() {
+    timer.stop();
+    ronde = 1;
+    belajar = true;
+    sisaDetik = (int) spBelajar.getValue() * 60;
+    tampilkan();
+}
+
+private void tampilkan() {
+    lblWaktu.setText(String.format("%02d:%02d", sisaDetik / 60, sisaDetik % 60));
+    lblStatusRonde.setText((belajar ? "Belajar" : "Istirahat") + " - Ronde " + ronde);
+}
+
+private void detak() {
+    sisaDetik--;
+    tampilkan();
+    if (sisaDetik > 0) return;
+
+    timer.stop();
+    java.awt.Toolkit.getDefaultToolkit().beep();
+
+    if (belajar && ronde >= (int) spRonde.getValue()) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Semua ronde selesai!");
+        aturAwal();
+        return;
+    }
+    if (!belajar) ronde++;
+    belajar = !belajar;
+    sisaDetik = (int) (belajar ? spBelajar : spIstirahat).getValue() * 60;
+    tampilkan();
+    timer.start();
+}
+
+private void pilihMetode(int menitBelajar, int menitIstirahat) {
+    spBelajar.setValue(menitBelajar);
+    spIstirahat.setValue(menitIstirahat);
+    aturAwal();
+}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -53,6 +100,7 @@ public class MetodeBelajar extends javax.swing.JFrame {
         btnSimpan = new javax.swing.JButton();
         jLabel2 = new javax.swing.JLabel();
         jLabel11 = new javax.swing.JLabel();
+        btnHome = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -95,6 +143,7 @@ public class MetodeBelajar extends javax.swing.JFrame {
         btnMulai.setBackground(new java.awt.Color(102, 102, 255));
         btnMulai.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnMulai.setText("Mulai");
+        btnMulai.addActionListener(this::btnMulaiActionPerformed);
 
         btnJeda.setBackground(new java.awt.Color(102, 102, 255));
         btnJeda.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
@@ -176,10 +225,12 @@ public class MetodeBelajar extends javax.swing.JFrame {
         btnDuaLima.setBackground(new java.awt.Color(153, 255, 153));
         btnDuaLima.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnDuaLima.setText("25/5");
+        btnDuaLima.addActionListener(this::btnDuaLimaActionPerformed);
 
         btnLimaPuluh.setBackground(new java.awt.Color(153, 255, 153));
         btnLimaPuluh.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnLimaPuluh.setText("50/10");
+        btnLimaPuluh.addActionListener(this::btnLimaPuluhActionPerformed);
 
         jLabel7.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jLabel7.setText("Pengaturan Timer ");
@@ -193,6 +244,7 @@ public class MetodeBelajar extends javax.swing.JFrame {
         btnSimpan.setBackground(new java.awt.Color(153, 255, 0));
         btnSimpan.setText("Simpan Pengaturan");
         btnSimpan.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        btnSimpan.addActionListener(this::btnSimpanActionPerformed);
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -253,6 +305,9 @@ public class MetodeBelajar extends javax.swing.JFrame {
         jLabel11.setForeground(new java.awt.Color(255, 255, 255));
         jLabel11.setText("Metode Belajar");
 
+        btnHome.setBackground(new java.awt.Color(0, 51, 255));
+        btnHome.setIcon(new javax.swing.ImageIcon(getClass().getResource("/studyplan/icons/home.png"))); // NOI18N
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
@@ -260,19 +315,25 @@ public class MetodeBelajar extends javax.swing.JFrame {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(23, 23, 23)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 307, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 225, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 225, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                        .addGroup(jPanel1Layout.createSequentialGroup()
+                            .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 307, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(btnHome))
+                        .addGroup(jPanel1Layout.createSequentialGroup()
+                            .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(18, 18, 18)
+                            .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
                 .addContainerGap(27, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnHome))
                 .addGap(2, 2, 2)
                 .addComponent(jLabel2)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -298,11 +359,33 @@ public class MetodeBelajar extends javax.swing.JFrame {
 
     private void btnJedaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnJedaActionPerformed
         // TODO add your handling code here:
+        timer.stop();
     }//GEN-LAST:event_btnJedaActionPerformed
 
     private void btnRisetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRisetActionPerformed
         // TODO add your handling code here:
+        aturAwal();
     }//GEN-LAST:event_btnRisetActionPerformed
+
+    private void btnDuaLimaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDuaLimaActionPerformed
+        // TODO add your handling code here:
+        pilihMetode(25, 5);
+    }//GEN-LAST:event_btnDuaLimaActionPerformed
+
+    private void btnMulaiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMulaiActionPerformed
+        // TODO add your handling code here:
+        timer.start();   
+    }//GEN-LAST:event_btnMulaiActionPerformed
+
+    private void btnLimaPuluhActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimaPuluhActionPerformed
+        // TODO add your handling code here:
+        pilihMetode(50, 10);
+    }//GEN-LAST:event_btnLimaPuluhActionPerformed
+
+    private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
+        // TODO add your handling code here:
+        aturAwal();
+    }//GEN-LAST:event_btnSimpanActionPerformed
 
     /**
      * @param args the command line arguments
@@ -331,6 +414,7 @@ public class MetodeBelajar extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnDuaLima;
+    private javax.swing.JButton btnHome;
     private javax.swing.JButton btnJeda;
     private javax.swing.JButton btnLimaPuluh;
     private javax.swing.JButton btnMulai;
